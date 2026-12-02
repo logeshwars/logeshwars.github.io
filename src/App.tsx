@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { chain } from './agent';
 import { Console } from './Console';
 import { Network } from './Network';
+import { Pipeline } from './Pipeline';
 import { award, experience, profile, stack, work, type Work } from './data';
 
 export default function App() {
@@ -17,9 +18,10 @@ export default function App() {
       <header className="nav">
         <a href="#top" className="brand">{profile.name}</a>
         <nav aria-label="Sections">
-          <a href="#work">Work</a>
+          <a href="#how">How I work</a>
+          <a href="#work">Projects</a>
+          <a href="#ask">Ask</a>
           <a href="#experience">Experience</a>
-          <a href="#stack">Stack</a>
           <a href="#contact" className="nav-cta">Get in touch</a>
         </nav>
       </header>
@@ -38,8 +40,19 @@ export default function App() {
               <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
             </div>
           </div>
-          <Console />
           </div>
+          <p className="drag-hint">Drag the globe to spin it</p>
+        </section>
+
+        <section className="section" id="how">
+          <div className="section-head">
+            <h2>How I make agents safe</h2>
+            <p>
+              A simulation of the gateway I built for MCP tool calls. Every request passes identity, policy and
+              budget checks before a tool runs, and every allowed call leaves a receipt chained to the last one.
+            </p>
+          </div>
+          <Pipeline />
         </section>
 
         <section className="section" id="work">
@@ -55,6 +68,18 @@ export default function App() {
               <Slip key={w.id} w={w} index={i} h={hashes[i]} />
             ))}
           </div>
+        </section>
+
+        <section className="section ask" id="ask">
+          <div className="ask-copy">
+            <h2>Ask about my work</h2>
+            <p>
+              A small agent that answers from my resume. It follows the same rules as the gateway above: personal
+              questions are denied by policy, every answer spends from a budget, and each run prints a receipt.
+            </p>
+            <p className="ask-note">No model and no data leave your browser.</p>
+          </div>
+          <Console />
         </section>
 
         <section className="section" id="experience">

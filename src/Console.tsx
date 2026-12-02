@@ -35,10 +35,20 @@ export function Console() {
     return () => clearTimeout(t);
   }, [current]);
 
-  // One orchestrated run on load.
+  // Run one example the first time the console scrolls into view.
+  const host = useRef<HTMLElement>(null);
   useEffect(() => {
-    const t = setTimeout(() => ask(suggestions[0]), 700);
-    return () => clearTimeout(t);
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      t = setTimeout(() => ask(suggestions[0]), 400);
+    }, { threshold: 0.4 });
+    if (host.current) io.observe(host.current);
+    return () => {
+      io.disconnect();
+      if (t) clearTimeout(t);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -46,11 +56,11 @@ export function Console() {
   const pct = Math.max(0, (budget / BUDGET) * 100);
 
   return (
-    <section className="console" aria-label="Ask about Logeshwar">
+    <section className="console" aria-label="Ask about Logeshwar" ref={host}>
       <header className="console-head">
         <div>
-          <p className="console-title">Ask about my work</p>
-          <p className="console-sub">Runs in your browser and answers only from my resume.</p>
+          <p className="console-title">resume-agent</p>
+          <p className="console-sub">Answers only from my resume</p>
         </div>
         <div className="meter" title={`${budget} of ${BUDGET} tokens left`}>
           <span className="meter-label">Budget {budget}/{BUDGET}</span>
@@ -65,9 +75,9 @@ export function Console() {
           ask(input);
         }}
       >
-        <label htmlFor="ask" className="sr-only">Your question</label>
+        <label htmlFor="ask-input" className="sr-only">Your question</label>
         <input
-          id="ask"
+          id="ask-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="e.g. What has he done with Keycloak?"
