@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { chain } from './agent';
 import { Console } from './Console';
+import { Network } from './Network';
 import { award, experience, profile, stack, work, type Work } from './data';
 
 export default function App() {
@@ -24,7 +25,9 @@ export default function App() {
       </header>
 
       <main id="main">
-        <section className="hero" id="top">
+        <section className="hero-wrap" id="top">
+          <Network />
+          <div className="hero">
           <div className="hero-copy">
             <p className="hero-role">{profile.role}, {profile.location}</p>
             <h1>{profile.headline}</h1>
@@ -36,6 +39,7 @@ export default function App() {
             </div>
           </div>
           <Console />
+          </div>
         </section>
 
         <section className="section" id="work">
