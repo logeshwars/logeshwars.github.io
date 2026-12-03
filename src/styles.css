@@ -137,6 +137,7 @@ a:hover { color: var(--ink); }
   padding: 2.5rem 2rem 2rem 2.5rem;
   background: var(--paper-2);
   border-right: 1px solid var(--rule);
+  overflow-y: auto;
 }
 .brand { font-family: var(--serif); font-size: 2rem; line-height: 1.05; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
 .rail-role { margin-top: 0.6rem; color: var(--accent); font-weight: 600; font-size: var(--t-sm); }
@@ -534,12 +535,31 @@ body, .rail, .specimen, .console, .row-receipt, .award { transition: background-
   .panel-dark { margin-inline: -1.25rem; padding-inline: 1.25rem; }
 }
 @media (max-width: 560px) {
-  .pipe-track { margin-inline: 1.5rem; }
-  .pipe-stage { width: 4.5rem; }
-  .pipe-name { font-size: 0.6875rem; line-height: 1.2; }
+  /* Pipeline turns vertical so every stage label has room */
+  .pipe-track { height: 19rem; margin: 0.5rem 0 0.5rem 0.75rem; }
+  .pipe-line { left: 0; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+  .pipe-stage { top: calc(var(--at) * 100%); left: 0; width: auto; transform: translateY(-50%); display: flex; align-items: center; gap: 0.9rem; text-align: left; }
+  .pipe-node { margin: 0 0 0 calc(-0.55rem + 1px); flex: none; }
+  .pipe-name { margin-top: 0; font-size: 0.9375rem; }
+  .pipe-token { top: calc(var(--p) * 100%); left: 1px; }
+  .pipe-token.denied { transform: translate(calc(-50% + var(--fade) * 2.5rem), -50%); }
   .pipe-notes { grid-template-columns: 1fr; }
   .tools { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
   .console-head { flex-direction: column; }
   .meter { text-align: left; width: 100%; }
   .legend { width: 100%; }
+}
+
+/* Comfortable tap targets on touch screens */
+@media (pointer: coarse) {
+  .rail-links { gap: 0.25rem; }
+  .rail-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.6rem; }
+  .rail-links a:first-child { padding-left: 0; }
+  .closing-mail { padding: 0.4rem 0; }
+}
+/* Phones in landscape: keep the header short */
+@media (max-width: 860px) and (max-height: 500px) {
+  .rail-bio { display: none; }
+  .rail { gap: 0.9rem; padding-block: 1.25rem; }
+  .rail-meta { top: 1.25rem; }
 }
