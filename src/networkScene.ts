@@ -14,7 +14,7 @@ export function mountNetwork(
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  const fog = new THREE.Fog(0xf7f5ef, 10, 24);
+  const fog = new THREE.Fog(0xf5f1e8, 10, 24);
   scene.fog = fog;
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
   camera.position.set(0, 0, 14);
@@ -53,10 +53,10 @@ export function mountNetwork(
     pos.push(new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r).multiplyScalar(R * j));
   }
 
-  const base = new THREE.Color(0xa89880);
-  const hot = new THREE.Color(0xc8643f);
-  const ok = new THREE.Color(0x3f7d58);
-  const signal = new THREE.Color(0xc8643f);
+  const base = new THREE.Color(0x8a9a92);
+  const hot = new THREE.Color(0xd9912b);
+  const ok = new THREE.Color(0x1f5e52);
+  const signal = new THREE.Color(0x1f5e52);
 
   const nodeGeo = new THREE.BufferGeometry().setFromPoints(pos);
   const nodeColors = new Float32Array(N * 3);
@@ -83,7 +83,7 @@ export function mountNetwork(
       });
   }
   const lineGeo = new THREE.BufferGeometry().setFromPoints(edges.flatMap(([a, b]) => [pos[a], pos[b]]));
-  const lineMat = new THREE.LineBasicMaterial({ color: 0xcbbda5, transparent: true, opacity: 0.7 });
+  const lineMat = new THREE.LineBasicMaterial({ color: 0xbfc4b6, transparent: true, opacity: 0.75 });
   globe.add(new THREE.LineSegments(lineGeo, lineMat));
 
   const adj: number[][] = Array.from({ length: N }, () => []);
@@ -135,7 +135,7 @@ export function mountNetwork(
   globe.add(new THREE.Points(pktGeo, pktMat));
 
   // --- Orbit rings for depth ---
-  const ringMat = new THREE.LineBasicMaterial({ color: 0xc8643f, transparent: true, opacity: 0.22 });
+  const ringMat = new THREE.LineBasicMaterial({ color: 0x1f5e52, transparent: true, opacity: 0.18 });
   const rings: THREE.LineLoop[] = [];
   [6.2, 7.1].forEach((rr, k) => {
     const pts = Array.from({ length: 160 }, (_, i) => {
@@ -157,7 +157,7 @@ export function mountNetwork(
   }
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dust, 3));
-  const dustMat = new THREE.PointsMaterial({ size: 0.09, map: dot, color: 0xb9ab93, transparent: true, opacity: 0.6, depthWrite: false });
+  const dustMat = new THREE.PointsMaterial({ size: 0.09, map: dot, color: 0xb3ad9c, transparent: true, opacity: 0.6, depthWrite: false });
   const dustPts = new THREE.Points(dustGeo, dustMat);
   scene.add(dustPts);
 
@@ -166,18 +166,16 @@ export function mountNetwork(
   // --- Sizing ---
   let w = 1;
   let h = 1;
-  let wide = true;
   const resize = () => {
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     if (!w || !h) return;
-    wide = w > 960;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.position.z = wide ? 16.5 : 27;
+    camera.position.z = (w / h < 1.15 ? 19 * Math.max(1, 1.15 / (w / h)) : 17);
     fog.near = camera.position.z - 5;
     fog.far = camera.position.z + 9;
-    camera.setViewOffset(w, h, wide ? -w * 0.235 : 0, wide ? -h * 0.02 : -h * 0.3, w, h);
+    camera.clearViewOffset();
     camera.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(resize);
@@ -229,7 +227,7 @@ export function mountNetwork(
       const x = (tmp.x * 0.5 + 0.5) * w;
       const y = (-tmp.y * 0.5 + 0.5) * h;
       // Fade on the far side and near the nav bar
-      const o = THREE.MathUtils.clamp((facing + 0.15) * 1.6, 0, 1) * THREE.MathUtils.clamp((y - (wide ? 90 : h * 0.6)) / 50, 0, 1);
+      const o = THREE.MathUtils.clamp((facing + 0.15) * 1.6, 0, 1) * THREE.MathUtils.clamp(y / 40, 0, 1);
       const el = labelEls[k];
       el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -160%) scale(${(0.85 + o * 0.15).toFixed(3)})`;
       el.style.opacity = o.toFixed(2);
@@ -249,9 +247,6 @@ export function mountNetwork(
     dustPts.rotation.y += dt * 0.01;
 
     // Scroll parallax: globe drifts up and back slower than the page
-    const s = Math.min(window.scrollY, h);
-    globe.position.y = s * 0.006;
-    globe.position.z = -s * 0.004;
 
     packets.forEach((p, i) => {
       p.t += dt * p.speed;

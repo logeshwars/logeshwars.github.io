@@ -5,92 +5,124 @@ import { Network } from './Network';
 import { Pipeline } from './Pipeline';
 import { award, experience, profile, stack, work, type Work } from './data';
 
+const SECTIONS = [
+  { id: 'intro', label: 'Introduction' },
+  { id: 'work', label: 'Selected work' },
+  { id: 'how', label: 'How I make agents safe' },
+  { id: 'ask', label: 'Ask about my work' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'stack', label: 'Tools' },
+];
+
 export default function App() {
-  const [hashes, setHashes] = useState<{ prev: string; hash: string }[]>([]);
+  const [active, setActive] = useState('intro');
 
   useEffect(() => {
-    chain(work.map((w) => JSON.stringify(w))).then(setHashes);
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (hit) setActive(hit.target.id);
+      },
+      { rootMargin: '-35% 0px -55% 0px' },
+    );
+    SECTIONS.forEach((s) => {
+      const el = document.getElementById(s.id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
   }, []);
 
   return (
-    <>
+    <div className="shell">
       <a className="skip" href="#main">Skip to content</a>
-      <header className="nav">
-        <a href="#top" className="brand">{profile.name}</a>
-        <nav aria-label="Sections">
-          <a href="#how">How I work</a>
-          <a href="#work">Projects</a>
-          <a href="#ask">Ask</a>
-          <a href="#experience">Experience</a>
-          <a href="#contact" className="nav-cta">Get in touch</a>
-        </nav>
-      </header>
 
-      <main id="main">
-        <section className="hero-wrap" id="top">
-          <Network />
-          <div className="hero">
-          <div className="hero-copy">
-            <p className="hero-role">{profile.role}, {profile.location}</p>
-            <h1>{profile.headline}</h1>
-            <p className="hero-intro">{profile.intro}</p>
-            <div className="hero-actions">
-              <a className="btn btn-primary" href={`mailto:${profile.email}`}>Email me</a>
-              <a className="btn" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-              <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-            </div>
+      <aside className="rail">
+        <div className="rail-top">
+          <a href="#intro" className="brand">{profile.name}</a>
+          <p className="rail-role">{profile.role}</p>
+          <p className="rail-bio">
+            I design and ship agentic AI systems at Grootan Technologies, from retrieval pipelines to the identity and
+            policy layer around agents.
+          </p>
+        </div>
+
+        <nav className="rail-nav" aria-label="Sections">
+          {SECTIONS.map((s) => (
+            <a key={s.id} href={`#${s.id}`} className={active === s.id ? 'is-active' : undefined} aria-current={active === s.id ? 'true' : undefined}>
+              {s.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="rail-bottom">
+          <a className="btn btn-primary" href={`mailto:${profile.email}`}>Email me</a>
+          <div className="rail-links">
+            <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+            <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+            <a href={profile.leetcode} target="_blank" rel="noreferrer">LeetCode</a>
           </div>
-          </div>
-          <p className="drag-hint">Drag the globe to spin it</p>
+          <p className="rail-place">{profile.location}</p>
+        </div>
+      </aside>
+
+      <main id="main" className="main">
+        <section id="intro" className="intro">
+          <h1>{profile.headline}</h1>
+          <p className="intro-text">{profile.intro}</p>
+          <figure className="specimen">
+            <Network />
+            <figcaption>
+              <span>The tools I work with, connected the way agents use them. Drag to turn it.</span>
+              <span className="legend">
+                <span><i className="dot dot-call" /> tool call</span>
+                <span><i className="dot dot-ok" /> approved</span>
+              </span>
+            </figcaption>
+          </figure>
         </section>
 
-        <section className="section" id="how">
-          <div className="section-head">
+        <section id="work" className="block">
+          <header className="block-head">
+            <h2>Selected work</h2>
+            <p>
+              Open a project to read what it solved and how. Each one carries a SHA-256 hash of its content and of the
+              project before it, the same receipt chain I build for agent tool calls.
+            </p>
+          </header>
+          <WorkIndex />
+        </section>
+
+        <section id="how" className="block panel-dark">
+          <header className="block-head">
             <h2>How I make agents safe</h2>
             <p>
-              A simulation of the gateway I built for MCP tool calls. Every request passes identity, policy and
-              budget checks before a tool runs, and every allowed call leaves a receipt chained to the last one.
+              A live simulation of the gateway I built for MCP tool calls. Requests pass identity, policy and budget
+              checks before a tool runs. Allowed calls leave a receipt linked to the one before it.
             </p>
-          </div>
+          </header>
           <Pipeline />
         </section>
 
-        <section className="section" id="work">
-          <div className="section-head">
-            <h2>Selected work</h2>
-            <p>
-              Each slip below carries a SHA-256 hash of its content and the hash of the slip before it, the same
-              receipt chain I build for agent tool calls. Change one word and every hash after it changes.
-            </p>
-          </div>
-          <div className="slips">
-            {work.map((w, i) => (
-              <Slip key={w.id} w={w} index={i} h={hashes[i]} />
-            ))}
-          </div>
-        </section>
-
-        <section className="section ask" id="ask">
-          <div className="ask-copy">
+        <section id="ask" className="block ask">
+          <header className="block-head">
             <h2>Ask about my work</h2>
             <p>
-              A small agent that answers from my resume. It follows the same rules as the gateway above: personal
-              questions are denied by policy, every answer spends from a budget, and each run prints a receipt.
+              A small agent that answers only from my resume, under the same rules as the gateway: personal questions are
+              denied, every answer spends budget, and each run prints a receipt. Nothing leaves your browser.
             </p>
-            <p className="ask-note">No model and no data leave your browser.</p>
-          </div>
+          </header>
           <Console />
         </section>
 
-        <section className="section" id="experience">
-          <div className="section-head">
+        <section id="experience" className="block">
+          <header className="block-head">
             <h2>Experience</h2>
-          </div>
+          </header>
           <ol className="timeline">
             {experience.map((r) => (
               <li key={r.title + r.period} className="role">
-                <div className="role-when">{r.period}</div>
-                <div className="role-body">
+                <p className="role-when">{r.period}</p>
+                <div>
                   <h3>{r.title}</h3>
                   <p className="role-org">{r.org}</p>
                   <ul>
@@ -106,60 +138,77 @@ export default function App() {
           </aside>
         </section>
 
-        <section className="section" id="stack">
-          <div className="section-head">
-            <h2>What I work with</h2>
-          </div>
-          <dl className="stack">
+        <section id="stack" className="block">
+          <header className="block-head">
+            <h2>Tools</h2>
+          </header>
+          <div className="tools">
             {stack.map((g) => (
-              <div key={g.group} className="stack-row">
-                <dt>{g.group}</dt>
-                <dd>{g.items.join(', ')}</dd>
+              <div key={g.group} className="tool-group">
+                <h3>{g.group}</h3>
+                <ul>
+                  {g.items.map((i) => <li key={i}>{i}</li>)}
+                </ul>
               </div>
             ))}
-          </dl>
-        </section>
-
-        <section className="contact" id="contact">
-          <h2>Building something with agents? Let’s talk.</h2>
-          <a className="contact-mail" href={`mailto:${profile.email}`}>{profile.email}</a>
-          <div className="contact-links">
-            <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-            <a href={profile.leetcode} target="_blank" rel="noreferrer">LeetCode</a>
           </div>
         </section>
-      </main>
 
-      <footer className="footer">
-        <p>© {new Date().getFullYear()} {profile.name}. Built with React and TypeScript.</p>
-      </footer>
-    </>
+        <footer className="closing">
+          <p className="closing-line">Building something with agents? I’d like to hear about it.</p>
+          <a className="closing-mail" href={`mailto:${profile.email}`}>{profile.email}</a>
+          <p className="closing-meta">© {new Date().getFullYear()} {profile.name}. Built with React, TypeScript and Three.js.</p>
+        </footer>
+      </main>
+    </div>
   );
 }
 
-function Slip({ w, index, h }: { w: Work; index: number; h?: { prev: string; hash: string } }) {
+function WorkIndex() {
+  const [open, setOpen] = useState<string | null>(work[0].id);
+  const [hashes, setHashes] = useState<{ prev: string; hash: string }[]>([]);
+  useEffect(() => {
+    chain(work.map((w) => JSON.stringify(w))).then(setHashes);
+  }, []);
+
   return (
-    <article className={`slip${w.featured ? ' slip-featured' : ''}`}>
-      <div className="slip-top mono">
-        <span>Receipt {String(index + 1).padStart(3, '0')}</span>
-        <span>{w.period}</span>
+    <ul className="index">
+      {work.map((w, i) => (
+        <WorkRow key={w.id} w={w} h={hashes[i]} open={open === w.id} onToggle={() => setOpen(open === w.id ? null : w.id)} />
+      ))}
+    </ul>
+  );
+}
+
+function WorkRow({ w, h, open, onToggle }: { w: Work; h?: { prev: string; hash: string }; open: boolean; onToggle: () => void }) {
+  const panelId = `work-${w.id}`;
+  return (
+    <li className={`row${open ? ' is-open' : ''}`}>
+      <button className="row-head" onClick={onToggle} aria-expanded={open} aria-controls={panelId}>
+        <span className="row-title">{w.title}</span>
+        <span className="row-kind">{w.kind}</span>
+        <span className="row-where">{w.period}</span>
+        <span className="row-icon" aria-hidden="true" />
+      </button>
+      <div id={panelId} className="row-body" hidden={!open}>
+        <div className="row-grid">
+          <div>
+            <p className="row-problem">{w.problem}</p>
+            {w.outcome && <p className="row-outcome">{w.outcome}</p>}
+          </div>
+          <div>
+            <ul className="row-built">
+              {w.built.map((b) => <li key={b}>{b}</li>)}
+            </ul>
+            <p className="row-stack">{w.stack.join(', ')}</p>
+            {w.link && <a className="row-link" href={w.link.href} target="_blank" rel="noreferrer">{w.link.label}</a>}
+          </div>
+        </div>
+        <p className="row-receipt mono">
+          <span>hash {h ? h.hash.slice(0, 16) : '…'}</span>
+          <span>prev {h ? h.prev.slice(0, 16) : '…'}</span>
+        </p>
       </div>
-      <p className="slip-kind">{w.kind}</p>
-      <h3>{w.title}</h3>
-      <p className="slip-problem">{w.problem}</p>
-      <ul className="slip-built">
-        {w.built.map((b) => <li key={b}>{b}</li>)}
-      </ul>
-      {w.outcome && <p className="slip-outcome">{w.outcome}</p>}
-      <p className="slip-stack">{w.stack.join(', ')}</p>
-      {w.link && (
-        <a className="slip-link" href={w.link.href} target="_blank" rel="noreferrer">{w.link.label}</a>
-      )}
-      <div className="slip-foot mono" aria-label="Content hash">
-        <span>prev {h ? h.prev.slice(0, 10) : '··········'}</span>
-        <span>hash {h ? h.hash.slice(0, 10) : '··········'}</span>
-      </div>
-    </article>
+    </li>
   );
 }

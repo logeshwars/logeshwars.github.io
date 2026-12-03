@@ -154,7 +154,6 @@ export function Pipeline() {
           >
             <span className="pipe-node" />
             <span className="pipe-name">{s.name}</span>
-            <span className="pipe-note">{s.note}</span>
           </div>
         ))}
         {tokens.current.map((t) => (
@@ -165,6 +164,15 @@ export function Pipeline() {
           />
         ))}
       </div>
+
+      <dl className="pipe-notes">
+        {STAGES.map((s) => (
+          <div key={s.name}>
+            <dt>{s.name}</dt>
+            <dd>{s.note}</dd>
+          </div>
+        ))}
+      </dl>
 
       <div className="pipe-logs">
         <div className="pipe-log">
