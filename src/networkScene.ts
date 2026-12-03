@@ -53,10 +53,15 @@ export function mountNetwork(
     pos.push(new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r).multiplyScalar(R * j));
   }
 
-  const base = new THREE.Color(0x8a9a92);
-  const hot = new THREE.Color(0xd9912b);
-  const ok = new THREE.Color(0x1f5e52);
-  const signal = new THREE.Color(0x1f5e52);
+  const PALETTES = {
+    light: { fog: 0xfbfbf9, base: 0x9496b4, hot: 0xe8664a, ok: 0x3b3f9e, line: 0xc9cad9, lineOpacity: 0.8, ring: 0x3b3f9e, dust: 0xb0b1c6 },
+    dark: { fog: 0x1b1d2e, base: 0x7a7eb4, hot: 0xff8a6e, ok: 0x8b90f0, line: 0x4a4f86, lineOpacity: 0.9, ring: 0x8b90f0, dust: 0x4b4f78 },
+  };
+  const themeNow = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  const base = new THREE.Color();
+  const hot = new THREE.Color();
+  const ok = new THREE.Color();
+  const signal = new THREE.Color();
 
   const nodeGeo = new THREE.BufferGeometry().setFromPoints(pos);
   const nodeColors = new Float32Array(N * 3);
@@ -83,7 +88,7 @@ export function mountNetwork(
       });
   }
   const lineGeo = new THREE.BufferGeometry().setFromPoints(edges.flatMap(([a, b]) => [pos[a], pos[b]]));
-  const lineMat = new THREE.LineBasicMaterial({ color: 0xbfc4b6, transparent: true, opacity: 0.75 });
+  const lineMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.75 });
   globe.add(new THREE.LineSegments(lineGeo, lineMat));
 
   const adj: number[][] = Array.from({ length: N }, () => []);
@@ -135,7 +140,7 @@ export function mountNetwork(
   globe.add(new THREE.Points(pktGeo, pktMat));
 
   // --- Orbit rings for depth ---
-  const ringMat = new THREE.LineBasicMaterial({ color: 0x1f5e52, transparent: true, opacity: 0.18 });
+  const ringMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.2 });
   const rings: THREE.LineLoop[] = [];
   [6.2, 7.1].forEach((rr, k) => {
     const pts = Array.from({ length: 160 }, (_, i) => {
@@ -157,9 +162,29 @@ export function mountNetwork(
   }
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dust, 3));
-  const dustMat = new THREE.PointsMaterial({ size: 0.09, map: dot, color: 0xb3ad9c, transparent: true, opacity: 0.6, depthWrite: false });
+  const dustMat = new THREE.PointsMaterial({ size: 0.09, map: dot, transparent: true, opacity: 0.6, depthWrite: false });
   const dustPts = new THREE.Points(dustGeo, dustMat);
   scene.add(dustPts);
+
+  const applyTheme = () => {
+    const p = PALETTES[themeNow()];
+    fog.color.setHex(p.fog);
+    base.setHex(p.base);
+    hot.setHex(p.hot);
+    ok.setHex(p.ok);
+    signal.setHex(p.ok);
+    haloMat.color.copy(signal);
+    lineMat.color.setHex(p.line);
+    lineMat.opacity = p.lineOpacity;
+    ringMat.color.setHex(p.ring);
+    dustMat.color.setHex(p.dust);
+  };
+  applyTheme();
+  const themeObserver = new MutationObserver(() => {
+    applyTheme();
+    if (opts.still || !raf) frame();
+  });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   globe.rotation.set(0.3, 0, 0.1);
 
@@ -306,6 +331,7 @@ export function mountNetwork(
 
   return () => {
     stop();
+    themeObserver.disconnect();
     ro.disconnect();
     io.disconnect();
     canvas.removeEventListener('pointerdown', onDown);

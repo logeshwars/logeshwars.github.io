@@ -61,7 +61,10 @@ export default function App() {
             <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
             <a href={profile.leetcode} target="_blank" rel="noreferrer">LeetCode</a>
           </div>
-          <p className="rail-place">{profile.location}</p>
+          <div className="rail-meta">
+            <p className="rail-place">{profile.location}</p>
+            <ThemeToggle />
+          </div>
         </div>
       </aside>
 
@@ -210,5 +213,29 @@ function WorkRow({ w, h, open, onToggle }: { w: Work; h?: { prev: string; hash: 
         </p>
       </div>
     </li>
+  );
+}
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'light');
+  const next = theme === 'dark' ? 'light' : 'dark';
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      aria-label={`Switch to ${next} mode`}
+      onClick={() => {
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {
+          /* storage unavailable: the choice lasts for this visit */
+        }
+        setTheme(next);
+      }}
+    >
+      <span className="knob" aria-hidden="true" />
+      {theme === 'dark' ? 'Dark' : 'Light'}
+    </button>
   );
 }
