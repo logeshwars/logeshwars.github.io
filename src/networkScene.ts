@@ -14,7 +14,7 @@ export function mountNetwork(
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  const fog = new THREE.Fog(0xf5f1e8, 10, 24);
+  const fog = new THREE.Fog(0xfbfbfb, 10, 24);
   scene.fog = fog;
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
   camera.position.set(0, 0, 14);
@@ -54,8 +54,8 @@ export function mountNetwork(
   }
 
   const PALETTES = {
-    light: { fog: 0xfbfbf9, base: 0x9496b4, hot: 0xe8664a, ok: 0x3b3f9e, line: 0xc9cad9, lineOpacity: 0.8, ring: 0x3b3f9e, dust: 0xb0b1c6 },
-    dark: { fog: 0x1b1d2e, base: 0x7a7eb4, hot: 0xff8a6e, ok: 0x8b90f0, line: 0x4a4f86, lineOpacity: 0.9, ring: 0x8b90f0, dust: 0x4b4f78 },
+    light: { fog: 0xfbfbfb, base: 0x999999, hot: 0x9a9a9a, ok: 0x1d1d1d, line: 0xcbcbcb, lineOpacity: 0.8, ring: 0x1d1d1d, dust: 0xb3b3b3 },
+    dark: { fog: 0x1e1e1e, base: 0x838383, hot: 0x8a8a8a, ok: 0xededed, line: 0x545454, lineOpacity: 0.9, ring: 0xededed, dust: 0x525252 },
   };
   const themeNow = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   const base = new THREE.Color();
