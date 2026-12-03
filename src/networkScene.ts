@@ -14,7 +14,7 @@ export function mountNetwork(
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  const fog = new THREE.Fog(0x0a0f19, 10, 24);
+  const fog = new THREE.Fog(0xf7f5ef, 10, 24);
   scene.fog = fog;
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
   camera.position.set(0, 0, 14);
@@ -53,16 +53,16 @@ export function mountNetwork(
     pos.push(new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r).multiplyScalar(R * j));
   }
 
-  const base = new THREE.Color(0x6f7ea0);
-  const hot = new THREE.Color(0xa9baff);
-  const ok = new THREE.Color(0x3ddc9a);
-  const signal = new THREE.Color(0x7d97ff);
+  const base = new THREE.Color(0xa89880);
+  const hot = new THREE.Color(0xc8643f);
+  const ok = new THREE.Color(0x3f7d58);
+  const signal = new THREE.Color(0xc8643f);
 
   const nodeGeo = new THREE.BufferGeometry().setFromPoints(pos);
   const nodeColors = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) base.toArray(nodeColors, i * 3);
   nodeGeo.setAttribute('color', new THREE.BufferAttribute(nodeColors, 3));
-  const nodeMat = new THREE.PointsMaterial({ size: 0.2, map: dot, vertexColors: true, transparent: true, depthWrite: false });
+  const nodeMat = new THREE.PointsMaterial({ size: 0.24, map: dot, vertexColors: true, transparent: true, depthWrite: false });
   globe.add(new THREE.Points(nodeGeo, nodeMat));
 
   // --- Links ---
@@ -83,7 +83,7 @@ export function mountNetwork(
       });
   }
   const lineGeo = new THREE.BufferGeometry().setFromPoints(edges.flatMap(([a, b]) => [pos[a], pos[b]]));
-  const lineMat = new THREE.LineBasicMaterial({ color: 0x4b5f8f, transparent: true, opacity: 0.45 });
+  const lineMat = new THREE.LineBasicMaterial({ color: 0xcbbda5, transparent: true, opacity: 0.7 });
   globe.add(new THREE.LineSegments(lineGeo, lineMat));
 
   const adj: number[][] = Array.from({ length: N }, () => []);
@@ -97,8 +97,7 @@ export function mountNetwork(
     map: dot,
     color: signal,
     transparent: true,
-    opacity: 0.55,
-    blending: THREE.AdditiveBlending,
+    opacity: 0.35,
     depthWrite: false,
   });
   globe.add(new THREE.Points(haloGeo, haloMat));
@@ -131,13 +130,12 @@ export function mountNetwork(
     map: dot,
     vertexColors: true,
     transparent: true,
-    blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
   globe.add(new THREE.Points(pktGeo, pktMat));
 
   // --- Orbit rings for depth ---
-  const ringMat = new THREE.LineBasicMaterial({ color: 0x7d97ff, transparent: true, opacity: 0.18 });
+  const ringMat = new THREE.LineBasicMaterial({ color: 0xc8643f, transparent: true, opacity: 0.22 });
   const rings: THREE.LineLoop[] = [];
   [6.2, 7.1].forEach((rr, k) => {
     const pts = Array.from({ length: 160 }, (_, i) => {
@@ -159,7 +157,7 @@ export function mountNetwork(
   }
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dust, 3));
-  const dustMat = new THREE.PointsMaterial({ size: 0.09, map: dot, color: 0x8a96b8, transparent: true, opacity: 0.55, depthWrite: false });
+  const dustMat = new THREE.PointsMaterial({ size: 0.09, map: dot, color: 0xb9ab93, transparent: true, opacity: 0.6, depthWrite: false });
   const dustPts = new THREE.Points(dustGeo, dustMat);
   scene.add(dustPts);
 
@@ -272,7 +270,7 @@ export function mountNetwork(
       c.copy(base).lerp(hot, flash[i]).toArray(nodeColors, i * 3);
     }
     nodeGeo.attributes.color.needsUpdate = true;
-    haloMat.opacity = 0.45 + Math.sin(performance.now() / 900) * 0.1;
+    haloMat.opacity = 0.3 + Math.sin(performance.now() / 900) * 0.08;
   };
 
   // --- Loop with pausing ---
