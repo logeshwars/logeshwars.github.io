@@ -38,8 +38,21 @@ export default function App() {
 
       <aside className="rail">
         <div className="rail-top">
-          <a href="#intro" className="brand">{profile.name}</a>
-          <p className="rail-role">{profile.role}</p>
+          <div className="rail-id">
+            <img
+              className="avatar"
+              src={`${import.meta.env.BASE_URL}logeshwar-192.webp`}
+              srcSet={`${import.meta.env.BASE_URL}logeshwar-192.webp 1x, ${import.meta.env.BASE_URL}logeshwar-384.webp 2x`}
+              width={88}
+              height={88}
+              alt={`Portrait of ${profile.name}`}
+              decoding="async"
+            />
+            <div>
+              <a href="#intro" className="brand">{profile.name}</a>
+              <p className="rail-role">{profile.role}</p>
+            </div>
+          </div>
           <p className="rail-bio">
             I design and ship agentic AI systems at Grootan Technologies, from retrieval pipelines to the identity and
             policy layer around agents.
@@ -235,7 +248,7 @@ function ThemeToggle() {
       }}
     >
       <span className="knob" aria-hidden="true" />
-      {theme === 'dark' ? 'Dark' : 'Light'}
+      <span className="theme-label">{theme === 'dark' ? 'Dark' : 'Light'}</span>
     </button>
   );
 }

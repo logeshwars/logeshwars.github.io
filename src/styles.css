@@ -140,6 +140,19 @@ a:hover { color: var(--ink); }
   overflow-y: auto;
 }
 .brand { font-family: var(--serif); font-size: 2rem; line-height: 1.05; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
+.rail-id { display: grid; gap: 1rem; }
+.avatar {
+  display: block;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  filter: grayscale(1) contrast(1.05);
+  transition: filter 400ms ease;
+}
+.rail-id:hover .avatar { filter: grayscale(0.25); }
 .rail-role { margin-top: 0.6rem; color: var(--accent); font-weight: 600; font-size: var(--t-sm); }
 .rail-bio { margin-top: 1rem; color: var(--muted); font-size: 0.9375rem; line-height: 1.55; }
 
@@ -516,12 +529,16 @@ body, .rail, .specimen, .console, .row-receipt, .award { transition: background-
   .shell { grid-template-columns: minmax(0, 1fr); }
   .rail { position: relative; height: auto; padding: 2rem 1.5rem 1.5rem; border-right: 0; border-bottom: 1px solid var(--rule); gap: 1.25rem; }
   .rail-nav { display: none; }
+  .rail-id { grid-template-columns: auto 1fr; align-items: center; gap: 0.9rem; }
+  .avatar { width: 60px; height: 60px; }
+  .rail-role { margin-top: 0.25rem; }
   .rail-bottom { grid-template-columns: auto 1fr; align-items: center; }
   .rail-place { display: none; }
   .rail-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
   .rail-bottom .btn { white-space: nowrap; }
   .rail-meta { position: absolute; top: 2rem; right: 1.25rem; }
-  .brand { padding-right: 6.5rem; }
+  .brand { font-size: 1.6rem; white-space: nowrap; }
+  .rail-id { padding-right: 5.75rem; }
   .main { padding: 2rem 1.25rem 0; }
   .intro { padding-top: 0.5rem; }
   .row-head { grid-template-columns: minmax(0, 1fr) 1.5rem; }
@@ -556,10 +573,29 @@ body, .rail, .specimen, .console, .row-receipt, .award { transition: background-
   .rail-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.6rem; }
   .rail-links a:first-child { padding-left: 0; }
   .closing-mail { padding: 0.4rem 0; }
+  .theme-toggle { min-height: 44px; min-width: 44px; justify-content: center; }
 }
 /* Phones in landscape: keep the header short */
 @media (max-width: 860px) and (max-height: 500px) {
   .rail-bio { display: none; }
   .rail { gap: 0.9rem; padding-block: 1.25rem; }
   .rail-meta { top: 1.25rem; }
+}
+
+/* Shorter laptop and tablet-landscape screens: tighten the side panel */
+@media (min-width: 861px) and (max-height: 820px) {
+  .rail { gap: 1.25rem; padding-top: 1.75rem; padding-bottom: 1.5rem; }
+  .avatar { width: 64px; height: 64px; }
+  .rail-id { gap: 0.75rem; }
+  .brand { font-size: 1.75rem; }
+  .rail-bio { font-size: 0.875rem; margin-top: 0.75rem; }
+  .rail-nav a { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+  .rail-bottom { gap: 0.75rem; }
+}
+
+@media (max-width: 400px) {
+  .theme-label { display: none; }
+  .theme-toggle { padding: 0.35rem 0.45rem; }
+  .rail-id { padding-right: 3.25rem; }
+  .brand { font-size: 1.5rem; }
 }
