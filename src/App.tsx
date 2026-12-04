@@ -3,6 +3,8 @@ import { chain } from './agent';
 import { Console } from './Console';
 import { Network } from './Network';
 import { Pipeline } from './Pipeline';
+import { ThemeToggle } from './ThemeToggle';
+import { formatDate, posts, readingMinutes } from './posts';
 import { award, experience, profile, stack, work, type Work } from './data';
 
 const SECTIONS = [
@@ -10,6 +12,7 @@ const SECTIONS = [
   { id: 'work', label: 'Selected work' },
   { id: 'how', label: 'How I make agents safe' },
   { id: 'ask', label: 'Ask about my work' },
+  { id: 'writing', label: 'Writing' },
   { id: 'experience', label: 'Experience' },
   { id: 'stack', label: 'Tools' },
 ];
@@ -130,6 +133,27 @@ export default function App() {
           <Console />
         </section>
 
+        <section id="writing" className="block">
+          <header className="block-head">
+            <h2>Writing</h2>
+            <p>Notes on what I build and the decisions behind it.</p>
+          </header>
+          <ul className="writing">
+            {posts.map((p) => (
+              <li key={p.slug}>
+                <a className="writing-item" href={`${import.meta.env.BASE_URL}blog/${p.slug}/`}>
+                  <span className="writing-meta">
+                    <time dateTime={p.date}>{formatDate(p.date)}</time>
+                    <span>{readingMinutes(p.body)} min read</span>
+                  </span>
+                  <span className="writing-title">{p.title}</span>
+                  <span className="writing-summary">{p.summary}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section id="experience" className="block">
           <header className="block-head">
             <h2>Experience</h2>
@@ -217,7 +241,10 @@ function WorkRow({ w, h, open, onToggle }: { w: Work; h?: { prev: string; hash: 
               {w.built.map((b) => <li key={b}>{b}</li>)}
             </ul>
             <p className="row-stack">{w.stack.join(', ')}</p>
-            {w.link && <a className="row-link" href={w.link.href} target="_blank" rel="noreferrer">{w.link.label}</a>}
+            <p className="row-links">
+              {w.post && <a className="row-link" href={`${import.meta.env.BASE_URL}blog/${w.post}/`}>Read the write-up</a>}
+              {w.link && <a className="row-link" href={w.link.href} target="_blank" rel="noreferrer">{w.link.label}</a>}
+            </p>
           </div>
         </div>
         <p className="row-receipt mono">
@@ -229,26 +256,3 @@ function WorkRow({ w, h, open, onToggle }: { w: Work; h?: { prev: string; hash: 
   );
 }
 
-function ThemeToggle() {
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'light');
-  const next = theme === 'dark' ? 'light' : 'dark';
-  return (
-    <button
-      type="button"
-      className="theme-toggle"
-      aria-label={`Switch to ${next} mode`}
-      onClick={() => {
-        document.documentElement.dataset.theme = next;
-        try {
-          localStorage.setItem('theme', next);
-        } catch {
-          /* storage unavailable: the choice lasts for this visit */
-        }
-        setTheme(next);
-      }}
-    >
-      <span className="knob" aria-hidden="true" />
-      <span className="theme-label">{theme === 'dark' ? 'Dark' : 'Light'}</span>
-    </button>
-  );
-}

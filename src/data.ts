@@ -23,6 +23,7 @@ export type Work = {
   outcome?: string;
   stack: string[];
   link?: { label: string; href: string };
+  post?: string; // slug of a blog post about this project
   featured?: boolean;
 };
 
@@ -84,6 +85,7 @@ export const work: Work[] = [
     ],
     stack: ['Python', 'Playwright', 'FastAPI', 'LiteLLM', 'Crawl4AI', 'Pydantic'],
     link: { label: 'View on GitHub', href: 'https://github.com/logeshwars/docutrail' },
+    post: 'docutrail',
   },
   {
     id: 'tasksync',
@@ -161,7 +163,7 @@ export const facts: Fact[] = [
   { id: 'f2', source: 'Enterprise RAG', text: 'Designed and deployed an enterprise RAG platform: Flowise LLM pipelines, document ingestion into a vector store, OpenWebUI and a Next.js admin console, all behind Keycloak SSO with RBAC.', keys: ['rag', 'retrieval', 'llm', 'vector', 'flowise', 'openwebui', 'nextjs', 'document', 'genai', 'pipeline'] },
   { id: 'f3', source: 'Graph knowledge base', text: 'Built graph knowledge base infrastructure with Cognee, NebulaGraph and Neo4j so agent workflows can retrieve entities and relationships, not just similar text.', keys: ['graph', 'knowledge', 'neo4j', 'nebulagraph', 'cognee', 'agent', 'agentic', 'retrieval'] },
   { id: 'f4', source: 'Bedrock evaluation', text: 'Evaluated AWS Bedrock and Bedrock AgentCore as a home for agent workloads, comparing them with Kubernetes and ArgoCD, and ECS on Fargate.', keys: ['aws', 'bedrock', 'agentcore', 'cloud', 'kubernetes', 'argocd', 'ecs', 'fargate', 'deploy', 'devops'] },
-  { id: 'f5', source: 'DocuTrail', text: 'Built DocuTrail, an agent that crawls web app flows with Playwright, detects user steps with an LLM, and writes Docusaurus MDX guides.', keys: ['docutrail', 'project', 'playwright', 'fastapi', 'litellm', 'python', 'agent', 'open', 'source', 'side'] },
+  { id: 'f5', source: 'DocuTrail', text: 'Built DocuTrail, an agent that crawls web app flows with Playwright, detects user steps with an LLM, and writes Docusaurus MDX guides. He wrote about it on the blog at /blog/docutrail.', keys: ['docutrail', 'project', 'playwright', 'fastapi', 'litellm', 'python', 'agent', 'open', 'source', 'side'] },
   { id: 'f6', source: 'TaskSync', text: 'Built TaskSync, a real-time Kanban collaboration app on NestJS, React, MongoDB, Socket.IO and Redis.', keys: ['tasksync', 'project', 'react', 'nestjs', 'realtime', 'socket', 'redis', 'mongodb', 'fullstack', 'side', 'frontend'] },
   { id: 'f7', source: 'Performance', text: 'Cut average API response time from 3.1s to 1.4s, a 55% improvement, and initial page load by about 40%.', keys: ['performance', 'latency', 'speed', 'optimize', 'api', 'impact', 'results', 'frontend'] },
   { id: 'f8', source: 'Leadership', text: 'Leads a team of four across two products, owning sprint planning, technical design decisions, code reviews and mentoring.', keys: ['lead', 'leadership', 'team', 'mentor', 'manage', 'senior'] },
