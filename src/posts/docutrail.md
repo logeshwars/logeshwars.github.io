@@ -14,14 +14,25 @@ This post covers how it works and the design decisions that mattered most.
 ## How a run works
 
 <figure class="flow">
-  <ol>
-    <li><strong>Read the page</strong><span>Playwright opens the URL and extracts what a person would see.</span></li>
-    <li><strong>Decide one action</strong><span>The model says what is on screen, what to do next and whether the goal is done.</span></li>
-    <li><strong>Act and capture</strong><span>The action runs in the browser and a screenshot is taken.</span></li>
-    <li><strong>Write the guide</strong><span>Steps and screenshots become an MDX page with frontmatter and sidebar entry.</span></li>
-    <li><strong>Review</strong><span>A person approves it or sends targeted corrections, and every change is versioned.</span></li>
-  </ol>
-  <figcaption>Steps 1 to 3 repeat until the model reports the goal is done or a safety limit is reached.</figcaption>
+<div class="flow-grid">
+<section class="flow-group flow-loop">
+<p class="flow-tag">Agent loop</p>
+<ol class="flow-steps">
+<li><span class="flow-num">1</span><strong>Read the page</strong><span>Extract what a person would see</span></li>
+<li><span class="flow-num">2</span><strong>Decide one action</strong><span>The model picks the next step, or stops</span></li>
+<li><span class="flow-num">3</span><strong>Act and capture</strong><span>Run it in the browser and take a screenshot</span></li>
+</ol>
+<div class="flow-return" aria-hidden="true"><span>repeats until the goal is done</span></div>
+</section>
+<section class="flow-group flow-after">
+<p class="flow-tag">Then</p>
+<ol class="flow-steps" start="4">
+<li><span class="flow-num">4</span><strong>Write the guide</strong><span>MDX page, screenshots and sidebar entry</span></li>
+<li><span class="flow-num">5</span><strong>Review</strong><span>A person approves or corrects it, and every change is versioned</span></li>
+</ol>
+</section>
+</div>
+<figcaption>The loop ends when the model reports the goal is done, or after 15 actions as a safety limit.</figcaption>
 </figure>
 
 The core modules are plain business logic with no CLI or API code in them. The command-line tool (Typer and Rich) and the REST API (FastAPI) both import the same functions, so every feature works the same way in both.
